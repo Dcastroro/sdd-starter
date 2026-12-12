@@ -8,6 +8,7 @@
       "statement": "Provide precise content-free diagnostic reasons and safe relative locations while preserving issue codes.",
       "acceptance": [
         "Missing, empty, over-limit and malformed input produce distinct fixed reasons.",
+        "A missing repository path asks the user to select an existing directory instead of suggesting initialization.",
         "Reports do not contain source contents, exception messages or absolute paths."
       ]
     },

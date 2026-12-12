@@ -11,3 +11,5 @@ Validated on 20 October 2026:
 The exact tested/published commit, hashes, before/after results, hosted matrix results and installation update receipt are retained in the owner's private evidence record. Updating the real user's installed plugin is an authorized product update, not an installation test, and follows successful isolated validation and hosted checks.
 
 No model-backed quality evaluation, automatic repair, private-workspace mutation or permission expansion is included.
+
+On 12 December 2026, the missing-repository regression in `test/status-guidance.test.mjs` failed on base `9a88dac` because status returned `MISSING`. On Windows with Node.js 24.22.3, `npm run check` then validated four specifications and passed 46 tests. Five symlink tests were skipped because the local runner could not create them. The pull request records the tested commit and GitHub Actions checks.

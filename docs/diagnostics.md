@@ -8,7 +8,8 @@ Issues contain a fixed `code` and may add `reason`, `file` and `hint`. File loca
 
 | Code / reason                         | Meaning                                           | Next step                                             |
 | ------------------------------------- | ------------------------------------------------- | ----------------------------------------------------- |
-| SPEC_DIRECTORY / MISSING              | No specs directory exists                         | Initialize the selected project                       |
+| SPEC_DIRECTORY / REPOSITORY_MISSING   | The selected repository path does not exist       | Select an existing project directory                  |
+| SPEC_DIRECTORY / MISSING              | The project exists without a specs directory      | Initialize the selected project                       |
 | SPEC_DIRECTORY / EMPTY                | Initialized directory has no features             | Create a feature with `/sdd:specify`                  |
 | SPEC_DIRECTORY / ENTRY_LIMIT          | More than 100 entries                             | Review and reduce the layout                          |
 | SPEC_DIRECTORY / UNSAFE or UNREADABLE | Directory is not safely accessible                | Check the path and access; do not bypass the boundary |
@@ -28,7 +29,8 @@ The aggregate `summary` counts valid candidates and pending tasks. Counts for in
 
 `nextActions` are deterministic suggestions, never executable instructions or authorization:
 
-- Missing directory: initialize using the bundled helper.
+- Missing repository path: select an existing project directory.
+- Missing specs directory in an existing project: initialize using the bundled helper.
 - Empty directory: `/sdd:specify`.
 - Invalid specification/layout: repair the reported issue; no automatic repair command is emitted.
 - Draft feature: `/sdd:design`.

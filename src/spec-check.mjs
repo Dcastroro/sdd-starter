@@ -19,7 +19,13 @@ export function regularPath(root, relative, directory = false) {
   const parts = relative.split("/");
   if (parts.some((p) => !p || p === "." || p === ".."))
     throw Error("UNSAFE_PATH");
-  let target = fs.realpathSync(root);
+  let target;
+  try {
+    target = fs.realpathSync(root);
+  } catch (error) {
+    if (error.code === "ENOENT") throw Error("REPOSITORY_MISSING");
+    throw error;
+  }
   for (const [index, part] of parts.entries()) {
     target = path.join(target, part);
     const stat = fs.lstatSync(target);
@@ -158,12 +164,15 @@ function failureReason(error) {
     return "UNSAFE";
   if (error?.message === "FILE_LIMIT") return "OVERSIZED";
   if (error?.message === "EMPTY_OR_LARGE") return "EMPTY_OR_LARGE";
-  if (["EMPTY", "ENTRY_LIMIT"].includes(error?.message)) return error.message;
+  if (["EMPTY", "ENTRY_LIMIT", "REPOSITORY_MISSING"].includes(error?.message))
+    return error.message;
   return "UNREADABLE";
 }
 
 function hint(code, reason) {
   if (code === "SPEC_DIRECTORY") {
+    if (reason === "REPOSITORY_MISSING")
+      return "Check the selected repository path and select an existing directory.";
     if (reason === "MISSING")
       return "Initialize the selected repository before creating a feature.";
     if (reason === "EMPTY") return "Create the first feature specification.";
@@ -213,9 +222,10 @@ export function inspectRepository(root) {
     if (!features.length) throw Error("EMPTY");
     features.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   } catch (error) {
+    const reason = failureReason(error);
     add(null, "SPEC_DIRECTORY", {
-      reason: failureReason(error),
-      file: "specs/",
+      reason,
+      file: reason === "REPOSITORY_MISSING" ? "." : "specs/",
     });
     return {
       ok: false,

@@ -39,6 +39,29 @@ test("missing workspace recommends initialization without modifying files", (t) 
   assert.equal(report.nextActions[0].action, "initialize");
   assert.deepEqual(fs.readdirSync(dir), []);
 });
+test("a missing repository path recommends checking the target before initialization", (t) => {
+  const dir = temp(t);
+  const target = path.join(dir, "missing-project");
+  const result = spawnSync(
+    process.execPath,
+    [path.join(root, "scripts/sdd-status.mjs"), target],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 1, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.ok, false);
+  assert.equal(report.issues[0].code, "SPEC_DIRECTORY");
+  assert.equal(report.issues[0].reason, "REPOSITORY_MISSING");
+  assert.equal(report.issues[0].file, ".");
+  assert.match(report.issues[0].hint, /select an existing directory/);
+  assert.deepEqual(report.nextActions, [
+    { feature: null, action: "review-layout", command: null, helper: null },
+  ]);
+  assert.equal(report.summary.totalFeatures, null);
+  assert.equal(report.summary.invalidFeatures, null);
+  assert(!result.stdout.includes("missing-project"));
+  assert.deepEqual(fs.readdirSync(dir), []);
+});
 test("initialized empty workspace recommends the first feature instead of reinitialization", (t) => {
   const dir = temp(t);
   initializeWorkspace(dir);
