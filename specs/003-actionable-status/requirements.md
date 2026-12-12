@@ -6,7 +6,7 @@ Status currently treats a missing, empty or oversized specs directory as the sam
 
 ## Requirements and acceptance
 
-- REQ-001: keep the existing issue codes and exit behavior while adding fixed reason codes and safe relative file locations. Missing, empty and over-limit layouts and malformed JSON must be distinguishable without echoing content, raw exception messages or absolute paths.
+- REQ-001: keep the existing issue codes and exit behavior while adding fixed reason codes and safe relative file locations. Distinguish a missing repository path from a missing specs directory in an existing project. Empty and over-limit layouts and malformed JSON must also be distinguishable without echoing content, raw exception messages or absolute paths.
 - REQ-002: retain valid feature summaries when another feature fails. Provide declared-state/task counts and bounded next-step recommendations without executing them or changing approval/status. Invalid overall validation must remain a failure.
 - REQ-003: bound feature enumeration before reading more than 100 entries and derive status summaries from the validated manifest rather than reopening it. Exercise supported Node versions and Windows/Linux behavior in CI.
 
