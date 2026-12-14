@@ -53,19 +53,19 @@ if (args.length === 1 && args[0] === "--help") {
         }),
       );
     } else {
-      // Exclusive mkdir still protects creation if the destination appeared after preflight.
-      fs.mkdirSync(target);
       const template = fileURLToPath(
         new URL("../templates/feature/", import.meta.url),
       );
-      for (const file of files) {
-        fs.writeFileSync(
-          path.join(target, file),
-          fs
-            .readFileSync(path.join(template, file), "utf8")
-            .replaceAll("000-feature-name", feature),
-          { flag: "wx" },
-        );
+      const renderedFiles = files.map((file) => ({
+        file,
+        content: fs
+          .readFileSync(path.join(template, file), "utf8")
+          .replaceAll("000-feature-name", feature),
+      }));
+      // Create the destination only after all template reads have succeeded.
+      fs.mkdirSync(target);
+      for (const { file, content } of renderedFiles) {
+        fs.writeFileSync(path.join(target, file), content, { flag: "wx" });
       }
       console.log(
         "Created draft specification. Resolve its scope and acceptance criteria before implementation.",

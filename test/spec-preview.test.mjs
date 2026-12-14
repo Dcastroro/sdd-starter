@@ -24,8 +24,8 @@ function fixture(t) {
   fs.writeFileSync(path.join(root, "manual.txt"), "synthetic private content");
   return root;
 }
-const run = (args, cwd) =>
-  spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8" });
+const run = (args, cwd, cli = script) =>
+  spawnSync(process.execPath, [cli, ...args], { cwd, encoding: "utf8" });
 
 test("dry-run lists only safe planned paths and writes nothing, then real creation matches", (t) => {
   const root = fixture(t),
@@ -100,6 +100,45 @@ for (const args of [
     assert.equal(result.status, 2);
     assert.deepEqual(fs.readdirSync(path.join(root, "specs")), []);
   });
+test("missing bundled template leaves the feature ID free for retry", (t) => {
+  const root = fixture(t);
+  const installation = fixture(t);
+  const source = fileURLToPath(new URL("../", import.meta.url));
+  for (const directory of ["scripts", "src", "templates"])
+    fs.mkdirSync(path.join(installation, directory));
+  const isolatedScript = path.join(installation, "scripts", "new-spec.mjs");
+  fs.copyFileSync(script, isolatedScript);
+  fs.copyFileSync(
+    path.join(source, "src", "spec-check.mjs"),
+    path.join(installation, "src", "spec-check.mjs"),
+  );
+  const template = path.join(installation, "templates", "feature");
+  const sourceTemplate = path.join(source, "templates", "feature");
+  fs.cpSync(sourceTemplate, template, { recursive: true });
+  const missingFile = "verification.md";
+  fs.unlinkSync(path.join(template, missingFile));
+
+  const failed = run([id, root], root, isolatedScript);
+  assert.equal(failed.status, 1, failed.stderr);
+  assert.match(failed.stderr, /Cannot create specification/);
+  assert.deepEqual(fs.readdirSync(path.join(root, "specs")), []);
+
+  fs.copyFileSync(
+    path.join(sourceTemplate, missingFile),
+    path.join(template, missingFile),
+  );
+  const retry = run([id, root], root, isolatedScript);
+  assert.equal(retry.status, 0, retry.stderr);
+  assert.deepEqual(
+    fs.readdirSync(path.join(root, "specs", id)).sort(),
+    files.slice().sort(),
+  );
+  assert.equal(
+    fs.readFileSync(path.join(root, "manual.txt"), "utf8"),
+    "synthetic private content",
+  );
+});
+
 test("help is read-only and documents preview", (t) => {
   const root = fixture(t),
     result = run(["--help"], root);
